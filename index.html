@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>百度地图 Marker 生成工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+        }
+        #map {
+            width: 100vw;
+            height: 100vh;
+        }
+        .control-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .control-panel h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .control-panel input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .control-panel button {
+            width: 100%;
+            padding: 8px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .control-panel button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div class="control-panel">
+        <h3>Marker 标签设置</h3>
+        <input type="text" id="labelInput" placeholder="输入标签内容">
+        <button id="clearBtn">清除所有 Marker</button>
+    </div>
+
+    <!-- 请替换为您自己的百度地图 API 密钥 -->
+    <script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=您的API密钥"></script>
+    <script>
+        // 初始化地图
+        var map = new BMap.Map("map");
+        var point = new BMap.Point(116.404, 39.915);
+        map.centerAndZoom(point, 15);
+        map.enableScrollWheelZoom(true);
+
+        // 存储所有 marker
+        var markers = [];
+
+        // 右键点击事件
+        map.addEventListener("rightclick", function(e) {
+            var labelContent = document.getElementById("labelInput").value || "Marker";
+            var marker = new BMap.Marker(e.point);
+            var label = new BMap.Label(labelContent, {
+                offset: new BMap.Size(20, -10)
+            });
+            marker.setLabel(label);
+            map.addOverlay(marker);
+            markers.push(marker);
+        });
+
+        // 清除所有 marker
+        document.getElementById("clearBtn").addEventListener("click", function() {
+            for (var i = 0; i < markers.length; i++) {
+                map.removeOverlay(markers[i]);
+            }
+            markers = [];
+        });
+    </script>
+</body>
+</html>
